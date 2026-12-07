@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Média Semestral · UniFAP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23005A9C'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' fill='white' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --blue: #005A9C;
+    --blue-strong: #0066B3;
+    --blue-bright: #0077C8;
+    --blue-soft: #E8F1F9;
+    --red: #C8102E;
+    --red-soft: #FBEAEC;
+    --ink: #1A1A1A;
+    --ink-soft: #333333;
+    --muted: #5B6572;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --line: #DDE3EA;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(16, 38, 60, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  [hidden] { display: none !important; }
+
+  .shell {
+    width: min(1080px, 100% - 32px);
+    margin-inline: auto;
+  }
+
+  /* ---------- Cabeçalho ---------- */
+  .site-header {
+    background:
+      radial-gradient(900px 220px at 88% -60%, rgba(255, 255, 255, 0.20), transparent 65%),
+      linear-gradient(135deg, #005A9C 0%, #0066B3 62%, #0077C8 100%);
+    color: #fff;
+    padding: 22px 0 24px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .brand-text {
+    font-size: 12px;
+    line-height: 1.35;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+  }
+
+  .header-tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    flex: 1;
+    display: grid;
+    gap: 20px;
+    padding: 26px 0 40px;
+  }
+
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #E6EBF1;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .card-head { margin-bottom: 20px; }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .card-title::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--blue);
+    flex: none;
+  }
+
+  .card-sub {
+    margin: 8px 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Grupos e campos ---------- */
+  .group + .group {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 13px;
+  }
+
+  .group-head h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .chip {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .field-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .field-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .field-grid.tde {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #3B4653;
+  }
+
+  .field .hint {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  input.note {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    appearance: none;
+  }
+
+  input.note::placeholder {
+    color: #A9B4C2;
+    font-weight: 500;
+  }
+
+  input.note:focus {
+    outline: none;
+    border-color: var(--blue-strong);
+    box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14);
+  }
+
+  input.note.invalid {
+    border-color: var(--red);
+    background: var(--red-soft);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.10);
+  }
+
+  /* ---------- Controle de TDEs ---------- */
+  .tde-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .tde-bar .hint {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #F0F4F8;
+  }
+
+  .stepper button {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--blue);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(16, 38, 60, 0.14);
+    transition: color 0.15s, box-shadow 0.15s;
+  }
+
+  .stepper button:hover:not(:disabled) { color: var(--blue-strong); box-shadow: 0 2px 6px rgba(16, 38, 60, 0.18); }
+  .stepper button:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
+  .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .stepper span {
+    min-width: 64px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3B4653;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Botões ---------- */
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s, background 0.15s, border-color 0.15s, transform 0.05s;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.30);
+  }
+
+  .btn-primary {
+    flex: 1 1 170px;
+    border: 0;
+    color: #fff;
+    background: linear-gradient(180deg, #0066B3, #005A9C);
+    box-shadow: 0 6px 14px rgba(0, 90, 156, 0.28);
+  }
+
+  .btn-primary:hover { filter: brightness(1.07); }
+
+  .btn-secondary {
+    flex: 0 1 130px;
+    color: #2A3441;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+
+  .btn-secondary:hover { background: #F8FAFC; border-color: #C3CEDA; }
+
+  .form-note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: none;
+  }
+
+  .dot.ok { background: var(--blue); }
+  .dot.warn { background: var(--red); opacity: 0.55; }
+  .dot.bad { background: var(--red); }
+
+  /* ---------- Resultado ---------- */
+  .results { display: flex; flex-direction: column; }
+
+  .empty {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    min-height: 250px;
+    padding: 24px 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty p { margin: 0; max-width: 240px; }
+
+  .empty-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 25px;
+    font-weight: 700;
+  }
+
+  .result-body {
+    display: grid;
+    gap: 16px;
+  }
+
+  .result-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .media-label {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .media-value {
+    margin: 4px 0 0;
+    font-size: clamp(44px, 7vw, 58px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .media-value small {
+    margin-left: 3px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  .badge[data-status="aprovado"] { background: var(--blue); color: #fff; }
+  .badge[data-status="avf"] { background: var(--red-soft); color: var(--red); border: 1px solid rgba(200, 16, 46, 0.24); }
+  .badge[data-status="reprovado"] { background: var(--red); color: #fff; }
+
+  .meter {
+    height: 10px;
+    background: #EDF1F6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    transition: width 0.35s ease, background-color 0.2s;
+  }
+
+  .meter-fill[data-status="avf"] { background: var(--red); }
+  .meter-fill[data-status="reprovado"] { background: var(--red); }
+
+  .meter-scale {
+    position: relative;
+    height: 15px;
+    margin-top: -6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #8A96A5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter-scale span {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+  }
+
+  .meter-scale span:first-child { transform: none; }
+  .meter-scale span:last-child { transform: translateX(-100%); }
+
+  .breakdown {
+    display: grid;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .brow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #E8EDF3;
+    color: #3B4653;
+  }
+
+  .brow:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .brow em {
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .brow span:last-child { text-align: right; white-space: nowrap; }
+  .brow.total { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Bloco AVF ---------- */
+  .avf {
+    display: grid;
+    gap: 11px;
+    padding: 16px;
+    border: 1px solid #F0D3D8;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FFF8F9, #FFFFFF);
+  }
+
+  .avf-title {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .avf-needed {
+    margin: 0;
+    font-size: 14px;
+    color: #3B4653;
+  }
+
+  .avf-needed strong {
+    font-size: 23px;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .avf-row .field { max-width: 180px; }
+
+  .avf-result {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .avf-result strong { color: var(--ink); }
+
+  .avf-result.ok { color: #0B6E4F; }
+  .avf-result.ok strong { color: #0B6E4F; }
+  .avf-result.fail { color: var(--red); }
+  .avf-result.fail strong { color: var(--red); }
+
+  /* ---------- Rodapé ---------- */
+  .footer {
+    padding: 0 0 28px;
+    text-align: center;
+  }
+
+  .footer p {
+    margin: 0;
+    font-size: 11.5px;
+    color: #8A96A5;
+    line-height: 1.6;
+  }
+
+  @keyframes cardFlash {
+    0% { box-shadow: 0 0 0 0 rgba(0, 90, 156, 0.38); }
+    100% { box-shadow: 0 0 0 16px rgba(0, 90, 156, 0); }
+  }
+
+  .results.flash { animation: cardFlash 0.5s ease-out; }
+
+  @media (max-width: 520px) {
+    .card { padding: 18px; }
+    .brand-text { display: none; }
+    .header-tag { font-size: 11.5px; }
+    .actions .btn { flex: 1 1 100%; }
+    .brow { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .brow span:last-child { text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <div class="brand">
+      <span class="brand-mark">UniFAP</span>
+      <span class="brand-text">Calculadora de<br>Média Semestral</span>
+    </div>
+    <span class="header-tag">Disciplinas regulares</span>
+  </div>
+</header>
+
+<main class="shell layout">
+  <section class="card" aria-labelledby="titulo-notas">
+    <div class="card-head">
+      <h2 class="card-title" id="titulo-notas">Notas do semestre</h2>
+      <p class="card-sub">AVP 1 e AVP 2 valem 40% cada; a média dos TDEs vale 20%.</p>
+    </div>
+
+    <div class="group">
+      <div class="group-head">
+        <h3>Avaliações parciais</h3>
+        <span class="chip">80% da média</span>
+      </div>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="avp1">AVP 1 <span class="hint">40%</span></label>
+          <input id="avp1" class="note" type="text" inputmode="decimal" placeholder="0,0" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="avp2">AVP 2 <span class="hint">40%</span></label>
+          <input id="avp2" class="note" type="text" inputmode="decimal" placeholder="0,0" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-head">
+        <h3>TDEs</h3>
+        <span class="chip">20% da média</span>
+      </div>
+      <div class="tde-bar">
+        <p class="hint">Média aritmética simples das notas.</p>
+        <div class="stepper">
+          <button type="button" id="tde-minus" aria-label="Remover um campo de TDE">−</button>
+          <span id="tde-count" aria-live="polite">4 TDEs</span>
+          <button type="button" id="tde-plus" aria-label="Adicionar um campo de TDE">+</button>
+        </div>
+      </div>
+      <div class="field-grid tde" id="tde-grid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="calcular" type="button">Calcular média</button>
+      <button class="btn btn-secondary" id="limpar" type="button">Limpar</button>
+    </div>
+
+    <p class="form-note">Notas de 0 a 10. Aceita vírgula ou ponto.</p>
+
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot ok"></i> ≥ 7,0 · aprovado direto</span>
+      <span><i class="dot warn"></i> 4,0 a 6,99 · avaliação final</span>
+      <span><i class="dot bad"></i> &lt; 4,0 · reprovado direto</span>
+    </div>
+  </section>
+
+  <section class="card results" id="resultado" aria-labelledby="titulo-resultado">
+    <div class="card-head">
+      <h2 class="card-title" id="titulo-resultado">Resultado</h2>
+    </div>
+
+    <div class="empty" id="empty-state">
+      <span class="empty-icon" aria-hidden="true">∑</span>
+      <p id="empty-text">Preencha as notas para ver a média.</p>
+    </div>
+
+    <div class="result-body" id="result-body" hidden aria-live="polite">
+      <div class="result-head">
+        <div>
+          <p class="media-label">Média semestral</p>
+          <p class="media-value"><span id="media-value">0,00</span><small>/ 10</small></p>
+        </div>
+        <span class="badge" id="badge" data-status=""></span>
+      </div>
+
+      <div class="meter" role="img" aria-label="Média em uma escala de 0 a 10">
+        <div class="meter-fill" id="meter-fill"></div>
+      </div>
+      <div class="meter-scale" aria-hidden="true">
+        <span style="left: 0">0</span>
+        <span style="left: 40%">4,0</span>
+        <span style="left: 70%">7,0</span>
+        <span style="left: 100%">10</span>
+      </div>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <div class="avf" id="avf-block" hidden>
+        <p class="avf-title">Avaliação final (AVF)</p>
+        <p class="avf-needed" id="avf-needed"></p>
+        <div class="avf-row">
+          <div class="field">
+            <label for="avf">Sua nota na AVF</label>
+            <input id="avf" class="note" type="text" inputmode="decimal" placeholder="0,0" autocomplete="off">
+          </div>
+        </div>
+        <p class="avf-result" id="avf-result"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="shell footer">
+  <p>Ferramenta de apoio ao cálculo. Confira sempre o regimento e as orientações da coordenação do seu curso.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var WEIGHTS = { avp1: 0.4, avp2: 0.4, tde: 0.2 };
+  var PASS = 7;
+  var AVF_MIN = 4;
+  var FINAL_PASS = 5;
+  var MAX_TDES = 10;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  var els = {
+    avp1: $('#avp1'),
+    avp2: $('#avp2'),
+    tdeGrid: $('#tde-grid'),
+    tdeCount: $('#tde-count'),
+    tdeMinus: $('#tde-minus'),
+    tdePlus: $('#tde-plus'),
+    calc: $('#calcular'),
+    clear: $('#limpar'),
+    card: $('#resultado'),
+    empty: $('#empty-state'),
+    emptyText: $('#empty-text'),
+    body: $('#result-body'),
+    media: $('#media-value'),
+    badge: $('#badge'),
+    meter: $('#meter-fill'),
+    breakdown: $('#breakdown'),
+    avfBlock: $('#avf-block'),
+    avfInput: $('#avf'),
+    avfNeeded: $('#avf-needed'),
+    avfResult: $('#avf-result')
+  };
+
+  var tdeCount = 4;
+  var tdeValues = ['', '', '', ''];
+  var currentMedia = null;
+
+  function fmt(n) {
+    return n.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function parseNote(raw) {
+    var s = String(raw == null ? '' : raw).trim().replace(/\s+/g, '').replace(',', '.');
+    if (s === '') return { empty: true };
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return { invalid: true };
+    var n = Number(s);
+    if (!isFinite(n) || n < 0 || n > 10) return { invalid: true };
+    return { value: n };
+  }
+
+  function tdeInputs() {
+    return Array.prototype.slice.call(els.tdeGrid.querySelectorAll('input'));
+  }
+
+  function onEnter(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      els.calc.click();
+    }
+  }
+
+  function renderTdes() {
+    els.tdeGrid.innerHTML = '';
+
+    for (var i = 0; i < tdeCount; i++) {
+      (function (index) {
+        var id = 'tde-' + (index + 1);
+        var field = document.createElement('div');
+        field.className = 'field';
+
+        var label = document.createElement('label');
+        label.setAttribute('for', id);
+        label.textContent = 'TDE ' + (index + 1);
+
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.id = id;
+        input.className = 'note';
+        input.inputMode = 'decimal';
+        input.placeholder = '0,0';
+        input.autocomplete = 'off';
+        input.value = tdeValues[index] || '';
+        input.addEventListener('input', function () {
+          tdeValues[index] = input.value;
+          update();
+        });
+        input.addEventListener('keydown', onEnter);
+
+        field.appendChild(label);
+        field.appendChild(input);
+        els.tdeGrid.appendChild(field);
+      })(i);
+    }
+
+    els.tdeCount.textContent = tdeCount + (tdeCount === 1 ? ' TDE' : ' TDEs');
+    els.tdeMinus.disabled = tdeCount <= 1;
+    els.tdePlus.disabled = tdeCount >= MAX_TDES;
+    update();
+  }
+
+  function showEmpty(message) {
+    currentMedia = null;
+    els.body.hidden = true;
+    els.empty.hidden = false;
+    if (message) els.emptyText.textContent = message;
+  }
+
+  function contributionRow(label, weightLabel, note, weight) {
+    return '<div class="brow">' +
+      '<span>' + label + ' <em>' + weightLabel + '</em></span>' +
+      '<span>' + fmt(note) + ' × ' + weight.toLocaleString('pt-BR') +
+      ' = <strong>' + fmt(note * weight) + '</strong></span>' +
+      '</div>';
+  }
+
+  function update() {
+    var fields = [
+      { el: els.avp1, name: 'AVP 1', kind: 'avp1' },
+      { el: els.avp2, name: 'AVP 2', kind: 'avp2' }
+    ];
+
+    tdeInputs().forEach(function (el, i) {
+      fields.push({ el: el, name: 'TDE ' + (i + 1), kind: 'tde' });
+    });
+
+    var avp1 = null;
+    var avp2 = null;
+    var tdes = [];
+    var missing = [];
+    var invalid = [];
+
+    fields.forEach(function (item) {
+      var parsed = parseNote(item.el.value);
+      item.el.classList.toggle('invalid', Boolean(parsed.invalid));
+
+      if (parsed.empty) {
+        missing.push(item.name);
+        return;
+      }
+      if (parsed.invalid) {
+        invalid.push(item.name);
+        return;
+      }
+      if (item.kind === 'avp1') avp1 = parsed.value;
+      else if (item.kind === 'avp2') avp2 = parsed.value;
+      else tdes.push(parsed.value);
+    });
+
+    if (missing.length || invalid.length) {
+      var message;
+      if (invalid.length) {
+        message = 'Valores inválidos em ' + invalid.join(', ') + '. Use notas de 0 a 10.';
+      } else if (missing.length >= 3) {
+        message = 'Preencha as notas para ver a média.';
+      } else {
+        message = 'Faltam as notas: ' + missing.join(', ') + '.';
+      }
+      showEmpty(message);
+      return;
+    }
+
+    compute(avp1, avp2, tdes);
+  }
+
+  function compute(avp1, avp2, tdes) {
+    var tdeAvg = tdes.reduce(function (sum, n) { return sum + n; }, 0) / tdes.length;
+    var media = avp1 * WEIGHTS.avp1 + avp2 * WEIGHTS.avp2 + tdeAvg * WEIGHTS.tde;
+
+    currentMedia = media;
+
+    var status = media >= PASS - 1e-9 ? 'aprovado'
+      : media >= AVF_MIN - 1e-9 ? 'avf'
+      : 'reprovado';
+
+    els.empty.hidden = true;
+    els.body.hidden = false;
+
+    els.media.textContent = fmt(media);
+    els.badge.dataset.status = status;
+    els.badge.textContent = status === 'aprovado' ? 'Aprovado direto'
+      : status === 'avf' ? 'Em avaliação final'
+      : 'Reprovado direto';
+
+    els.meter.dataset.status = status;
+    els.meter.style.width = Math.max(0, Math.min(100, media * 10)) + '%';
+
+    els.breakdown.innerHTML = [
+      contributionRow('AVP 1', '40%', avp1, WEIGHTS.avp1),
+      contributionRow('AVP 2', '40%', avp2, WEIGHTS.avp2),
+      contributionRow('Média dos TDEs (' + tdes.length + ')', '20%', tdeAvg, WEIGHTS.tde),
+      '<div class="brow total"><span>Média semestral</span><span>' + fmt(media) + '</span></div>'
+    ].join('');
+
+    if (status === 'avf') {
+      els.avfBlock.hidden = false;
+
+      var needed = Math.ceil(Math.max(AVF_MIN, 10 - media) * 100) / 100;
+      var minNote = needed <= AVF_MIN + 1e-9
+        ? ' Nota mínima exigida na AVF: 4,0.'
+        : '';
+
+      els.avfNeeded.innerHTML = 'Você precisa de <strong>' + fmt(needed) +
+        '</strong> na AVF para fechar com média final 5,0 ou mais.' + minNote;
+
+      els.avfInput.classList.remove('invalid');
+      updateAvf();
+    } else {
+      els.avfBlock.hidden = true;
+      els.avfInput.value = '';
+      els.avfInput.classList.remove('invalid');
+      els.avfResult.textContent = '';
+      els.avfResult.className = 'avf-result';
+    }
+  }
+
+  function updateAvf() {
+    if (currentMedia === null && els.body.hidden) return;
+
+    var parsed = parseNote(els.avfInput.value);
+    els.avfInput.classList.toggle('invalid', Boolean(parsed.invalid));
+
+    if (parsed.empty) {
+      els.avfResult.className = 'avf-result';
+      els.avfResult.textContent = 'Digite a nota da AVF para simular o resultado final.';
+      return;
+    }
+
+    if (parsed.invalid) {
+      els.avfResult.className = 'avf-result fail';
+      els.avfResult.textContent = 'A nota da AVF deve estar entre 0 e 10.';
+      return;
+    }
+
+    var final = (currentMedia + parsed.value) / 2;
+    var approved = parsed.value >= AVF_MIN - 1e-9 && final >= FINAL_PASS - 1e-9;
+
+    els.avfResult.className = 'avf-result ' + (approved ? 'ok' : 'fail');
+
+    if (parsed.value < AVF_MIN - 1e-9) {
+      els.avfResult.innerHTML = 'Média final <strong>' + fmt(final) +
+        '</strong> — reprovado. A AVF exige nota mínima 4,0.';
+    } else {
+      els.avfResult.innerHTML = 'Média final <strong>' + fmt(final) + '</strong> — ' +
+        (approved ? 'aprovado.' : 'reprovado.');
+    }
+  }
+
+  function recalcOnButton() {
+    update();
+    if (currentMedia === null) return;
+
+    els.card.classList.remove('flash');
+    void els.card.offsetWidth;
+    els.card.classList.add('flash');
+
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      els.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ---------- Eventos ---------- */
+  els.avp1.addEventListener('input', update);
+  els.avp2.addEventListener('input', update);
+  els.avp1.addEventListener('keydown', onEnter);
+  els.avp2.addEventListener('keydown', onEnter);
+  els.avfInput.addEventListener('input', updateAvf);
+  els.avfInput.addEventListener('keydown', onEnter);
+  els.calc.addEventListener('click', recalcOnButton);
+
+  els.tdePlus.addEventListener('click', function () {
+    if (tdeCount >= MAX_TDES) return;
+    tdeCount += 1;
+    tdeValues[tdeCount - 1] = '';
+    renderTdes();
+    var inputs = tdeInputs();
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  els.tdeMinus.addEventListener('click', function () {
+    if (tdeCount <= 1) return;
+    tdeCount -= 1;
+    tdeValues = tdeValues.slice(0, tdeCount);
+    renderTdes();
+    var inputs = tdeInputs();
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  els.clear.addEventListener('click', function () {
+    els.avp1.value = '';
+    els.avp2.value = '';
+    tdeValues = new Array(tdeCount).fill('');
+    els.avfInput.value = '';
+    els.avfInput.classList.remove('invalid');
+    els.avp1.classList.remove('invalid');
+    els.avp2.classList.remove('invalid');
+
+    renderTdes();
+
+    els.emptyText.textContent = 'Preencha as notas para ver a média.';
+    els.avp1.focus();
+  });
+
+  /* ---------- Inicialização ---------- */
+  renderTdes();
+})();
+</script>
+</body>
+</html>
