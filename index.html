@@ -514,6 +514,13 @@
     font-size: 13.5px;
   }
 
+  #copiar-resultado {
+    align-self: flex-start;
+    flex: 0 1 auto;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
   .brow {
     display: flex;
     align-items: baseline;
@@ -711,6 +718,9 @@
       </div>
 
       <div class="breakdown" id="breakdown"></div>
+      <button class="btn btn-secondary" id="copiar-resultado" type="button" hidden>
+        Copiar resultado
+      </button>
 
       <div class="avf" id="avf-block" hidden>
         <p class="avf-title">Avaliação final (AVF)</p>
@@ -760,6 +770,7 @@
     badge: $('#badge'),
     meter: $('#meter-fill'),
     breakdown: $('#breakdown'),
+    copyResult: $('#copiar-resultado'),
     avfBlock: $('#avf-block'),
     avfInput: $('#avf'),
     avfNeeded: $('#avf-needed'),
@@ -839,6 +850,7 @@
   function showEmpty(message) {
     currentMedia = null;
     els.body.hidden = true;
+    els.copyResult.hidden = true;
     els.empty.hidden = false;
     if (message) els.emptyText.textContent = message;
   }
@@ -912,6 +924,7 @@
 
     els.empty.hidden = true;
     els.body.hidden = false;
+    els.copyResult.hidden = false;
 
     els.media.textContent = fmt(media);
     els.badge.dataset.status = status;
@@ -1004,6 +1017,27 @@
   els.avfInput.addEventListener('input', updateAvf);
   els.avfInput.addEventListener('keydown', onEnter);
   els.calc.addEventListener('click', recalcOnButton);
+
+  els.copyResult.addEventListener('click', function () {
+    if (currentMedia === null) return;
+
+    var text = 'Média semestral: ' + fmt(currentMedia) + '/10\\n' +
+      els.badge.textContent + '\\n' +
+      els.breakdown.innerText;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        els.copyResult.textContent = 'Resultado copiado!';
+        window.setTimeout(function () {
+          els.copyResult.textContent = 'Copiar resultado';
+        }, 1600);
+      }).catch(function () {
+        els.copyResult.textContent = 'Não foi possível copiar';
+      });
+    } else {
+      els.copyResult.textContent = 'Cópia indisponível neste navegador';
+    }
+  });
 
   els.tdePlus.addEventListener('click', function () {
     if (tdeCount >= MAX_TDES) return;
