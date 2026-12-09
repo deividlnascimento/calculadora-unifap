@@ -767,6 +767,7 @@
     emptyText: $('#empty-text'),
     body: $('#result-body'),
     media: $('#media-value'),
+    mediaLabel: $('.media-label'),
     badge: $('#badge'),
     meter: $('#meter-fill'),
     breakdown: $('#breakdown'),
@@ -964,19 +965,38 @@
     }
   }
 
+  function restoreSemesterDisplay() {
+    if (currentMedia === null) return;
+
+    var status = currentMedia >= PASS - 1e-9 ? 'aprovado'
+      : currentMedia >= AVF_MIN - 1e-9 ? 'avf'
+      : 'reprovado';
+
+    els.mediaLabel.textContent = 'Média semestral';
+    els.media.textContent = fmt(currentMedia);
+    els.badge.dataset.status = status;
+    els.badge.textContent = status === 'aprovado' ? 'Aprovado direto'
+      : status === 'avf' ? 'Em avaliação final'
+      : 'Reprovado direto';
+    els.meter.dataset.status = status;
+    els.meter.style.width = Math.max(0, Math.min(100, currentMedia * 10)) + '%';
+  }
+
   function updateAvf() {
-    if (currentMedia === null && els.body.hidden) return;
+    if (currentMedia === null || els.body.hidden) return;
 
     var parsed = parseNote(els.avfInput.value);
     els.avfInput.classList.toggle('invalid', Boolean(parsed.invalid));
 
     if (parsed.empty) {
+      restoreSemesterDisplay();
       els.avfResult.className = 'avf-result';
       els.avfResult.textContent = 'Digite a nota da AVF para simular o resultado final.';
       return;
     }
 
     if (parsed.invalid) {
+      restoreSemesterDisplay();
       els.avfResult.className = 'avf-result fail';
       els.avfResult.textContent = 'A nota da AVF deve estar entre 0 e 10.';
       return;
@@ -984,6 +1004,15 @@
 
     var final = (currentMedia + parsed.value) / 2;
     var approved = parsed.value >= AVF_MIN - 1e-9 && final >= FINAL_PASS - 1e-9;
+    var status = approved ? 'aprovado' : 'reprovado';
+
+    // O indicador principal passa a representar a média final da AVF.
+    els.mediaLabel.textContent = 'Média final após AVF';
+    els.media.textContent = fmt(final);
+    els.badge.dataset.status = status;
+    els.badge.textContent = approved ? 'Aprovado após AVF' : 'Reprovado após AVF';
+    els.meter.dataset.status = status;
+    els.meter.style.width = Math.max(0, Math.min(100, final * 10)) + '%';
 
     els.avfResult.className = 'avf-result ' + (approved ? 'ok' : 'fail');
 
@@ -1021,9 +1050,17 @@
   els.copyResult.addEventListener('click', function () {
     if (currentMedia === null) return;
 
-    var text = 'Média semestral: ' + fmt(currentMedia) + '/10\\n' +
-      els.badge.textContent + '\\n' +
-      els.breakdown.innerText;
+    var avfNote = parseNote(els.avfInput.value);
+    var text = 'Média semestral: ' + fmt(currentMedia) + '/10\n' +
+      els.breakdown.innerText + '\n';
+
+    if (!els.avfBlock.hidden && !avfNote.empty && !avfNote.invalid) {
+      text += 'Nota da AVF: ' + fmt(avfNote.value) + '\n' +
+        'Média final: ' + els.media.textContent + '/10\n' +
+        els.badge.textContent;
+    } else {
+      text += els.badge.textContent;
+    }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
@@ -1062,6 +1099,7 @@
     els.avp2.value = '';
     tdeValues = new Array(tdeCount).fill('');
     els.avfInput.value = '';
+    els.copyResult.textContent = 'Copiar resultado';
     els.avfInput.classList.remove('invalid');
     els.avp1.classList.remove('invalid');
     els.avp2.classList.remove('invalid');
